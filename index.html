@@ -356,15 +356,18 @@
         loggedInEl.classList.remove('hidden');
         loggedInEl.classList.add('flex');
 
-        const { data: profile } = await supabaseClient
+                const { data: profile, error: profileErr } = await supabaseClient
           .from('profiles')
           .select('full_name, role')
           .eq('id', currentUser.id)
-          .single();
+          .maybeSingle();
+
+        if (profileErr) console.error('Profile lookup error:', profileErr.message);
 
         userRole = profile?.role || 'student';
         const displayName = profile?.full_name || currentUser.email;
         document.getElementById('userBadge').textContent = `${displayName} (${userRole})`;
+
 
         if (userRole === 'admin') {
           switcherEl.classList.remove('hidden');
